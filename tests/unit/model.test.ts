@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as Y from 'yjs'
-import { DocModel, LOCAL, REMOTE } from '@/features/editor/model/doc'
+import { DocModel, LOCAL, REMOTE, seedUpdate } from '@/features/editor/model/doc'
 import { apply, decompose, localMatrix, pathNode, splitSegment, worldBounds, worldMatrix } from '@/features/editor/model/geometry'
 import { snapshotComponent } from '@/features/editor/model/instances'
 import type { AutoLayout, ComponentDef, DesignNode, Library, NodeType, Patch } from '@/features/editor/model/types'
@@ -153,6 +153,14 @@ describe('collaboration', () => {
     const extra = node('star'); a.insert([extra]); a.update({ [r.id]: { x: 500 } })
     a.replaceAll(snap)
     expect(b.toJSON()).toEqual(snap); a.undo.undo(); expect(b.get(extra.id)).toBeDefined()
+  })
+  it('imported canvas data seeds identically for everyone, and edits still merge', () => {
+    const data = make(node('rect', { x: 5 }), node('ellipse')).m.toJSON(), a = new DocModel(new Lib()), b = new DocModel(new Lib())
+    expect(seedUpdate(data)).toEqual(seedUpdate(structuredClone(data)))
+    Y.applyUpdate(a.ydoc, seedUpdate(data), REMOTE); Y.applyUpdate(b.ydoc, seedUpdate(data), REMOTE); link(a, b)
+    expect(a.toJSON()).toEqual(data)
+    const id = data.nodes[0].id
+    b.update({ [id]: { x: 80 } }); expect(a.get(id)!.x).toBe(80); a.update({ [id]: { x: 90 } }); expect(b.get(id)!.x).toBe(90)
   })
   it('read-only documents ignore edits', () => {
     const r = node('rect'), { m } = make(r); m.readOnly = true

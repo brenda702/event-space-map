@@ -1,6 +1,6 @@
 // Google Fonts, loaded on demand when a layer first uses a family.
 export const FONTS = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Poppins', 'Source Sans 3', 'Noto Sans', 'Raleway', 'Nunito', 'Nunito Sans', 'Work Sans', 'DM Sans',
-  'Manrope', 'Outfit', 'Plus Jakarta Sans', 'Rubik', 'Karla', 'Mulish', 'Figtree', 'Urbanist', 'Lexend', 'Sora', 'Space Grotesk', 'IBM Plex Sans', 'Public Sans', 'Archivo', 'Barlow',
+  'Manrope', 'Outfit', 'Plus Jakarta Sans', 'Rubik', 'Karla', 'Mulish', 'Figtree', 'Urbanist', 'Lexend', 'Sora', 'Space Grotesk', 'IBM Plex Sans', 'Public Sans', 'Archivo', 'Barlow', 'Barlow Condensed',
   'Josefin Sans', 'Quicksand', 'Oswald', 'Bebas Neue', 'Anton', 'Playfair Display', 'Merriweather', 'Lora', 'PT Serif', 'Source Serif 4', 'Libre Baskerville', 'Cormorant Garamond',
   'EB Garamond', 'Crimson Pro', 'DM Serif Display', 'Fraunces', 'Bitter', 'Roboto Slab', 'Zilla Slab', 'JetBrains Mono', 'Roboto Mono', 'Fira Code', 'IBM Plex Mono', 'Space Mono',
   'Caveat', 'Pacifico', 'Dancing Script', 'Lobster', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Tamil']

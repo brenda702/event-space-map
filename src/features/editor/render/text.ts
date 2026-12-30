@@ -1,4 +1,4 @@
-import { FabricText, Gradient, IText, Textbox, type TextboxProps } from 'fabric'
+import { cache, FabricText, Gradient, IText, Textbox, type TextboxProps } from 'fabric'
 import { apply, rad, type Mat } from '../model/geometry'
 import type { DesignNode, Fill, Library } from '../model/types'
 
@@ -53,7 +53,7 @@ export function makeText(n: DesignNode, editable = false): FabricText {
 
 const sizes = new Map<string, { w: number; h: number }>()
 /** Call after a web font finishes loading: cached sizes were taken with a fallback. */
-export function forgetMeasurements() { sizes.clear() }
+export function forgetMeasurements() { sizes.clear(); cache.clearFontCache() }
 export function measureText(raw: DesignNode, lib: Library) {
   const n = styled(raw, lib)
   const wrap = n.textResize === 'height' || n.textResize === 'fixed'

@@ -10,7 +10,7 @@ import { toast } from '@/stores/ui'
 import { AssetStore } from '../assets'
 import type { CanvasEngine } from '../canvas/engine'
 import { FileLibrary, type StoredDef } from '../library'
-import { DocModel, REMOTE } from '../model/doc'
+import { DocModel, REMOTE, seedUpdate } from '../model/doc'
 import { pathTo } from '../model/geometry'
 import { snapshotComponent } from '../model/instances'
 import type { CanvasData, DesignNode, Fill } from '../model/types'
@@ -299,6 +299,10 @@ class PageSync {
     const d = await rpc<{ revision: number; canvas: CanvasData | null; state: string | null } | null>('load_document', { p_page: this.pageId })
     if (!d) throw new AppError('This page no longer exists.')
     if (d.state) Y.applyUpdate(this.model.ydoc, fromBase64(d.state), REMOTE)
+    else if (d.canvas?.nodes?.length) { // imported straight into the database: build the live document from it once
+      Y.applyUpdate(this.model.ydoc, seedUpdate(d.canvas), REMOTE)
+      if (canEditFile()) void kv.set(this.key, 1)
+    }
     this.revision = d.revision
   }
 

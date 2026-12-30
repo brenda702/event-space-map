@@ -283,3 +283,22 @@ function readNode(id: string, y: Y.Map<unknown>): DesignNode {
   n.id = id
   return n
 }
+
+/** Turns plain canvas data into a Yjs update. The fixed client id makes every
+ * browser produce identical history, so several people can open it at once. */
+export function seedUpdate(data: CanvasData): Uint8Array {
+  const doc = new Y.Doc()
+  doc.clientID = 1
+  doc.transact(() => {
+    const nodes = doc.getMap('nodes')
+    for (const n of data.nodes) {
+      const y = new Y.Map<unknown>()
+      for (const k of Object.keys(n).sort()) if (k !== 'id' && n[k as 'name'] !== undefined) y.set(k, n[k as 'name'])
+      nodes.set(n.id, y)
+    }
+    if (data.background) doc.getMap('meta').set('background', data.background)
+  })
+  const u = Y.encodeStateAsUpdate(doc)
+  doc.destroy()
+  return u
+}
