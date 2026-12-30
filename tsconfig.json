@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
+    "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "isolatedModules": true, "noEmit": true,
+    "noUnusedLocals": true, "noFallthroughCasesInSwitch": true, "resolveJsonModule": true, "allowImportingTsExtensions": true,
+    "types": ["vite/client", "vite-plugin-pwa/client", "node"], "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "tests/unit", "vite.config.ts"]
+}
