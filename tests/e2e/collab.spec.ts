@@ -56,3 +56,26 @@ test('strangers are kept out, and share links obey their role', async ({ browser
   await a.page.getByRole('button', { name: 'Turn off' }).click(); await expect(a.page.getByRole('button', { name: 'Turn off' })).toHaveCount(0); await ap.reload(); await expect(ap.getByText('This link does not work')).toBeVisible()
   await a.context.close(); await eve.context.close(); await anon.close()
 })
+
+test('a public file opens for everyone on the home page, read-only, until it is turned off', async ({ browser }) => {
+  const a = await newUser(browser, 'Ann Example'), eve = await newUser(browser, 'Eve Outsider'), file = await newFile(a.page)
+  await draw(a.page, 'r', [200, 200], [300, 300]); await saved(a.page)
+  const anon = await browser.newContext(), p = await anon.newPage(), preview = p.getByRole('img', { name: /Design preview/ })
+  await p.goto(`/file/${file}`); await expect(p).toHaveURL(/login\?next=/)
+  await sql(`update private.site set home_workspace=(select p.workspace_id from design_files f join projects p on p.id=f.project_id where f.id='${file}')`)
+  try {
+    await a.page.getByRole('button', { name: 'Share', exact: true }).click(); await a.page.getByRole('switch', { name: /Anyone can view/ }).click(); await expect(a.page.getByRole('button', { name: 'Copy the public address' })).toBeVisible()
+    for (const at of ['/', '/files', `/file/${file}`]) { await p.goto(at); await expect(preview).toBeVisible(); await expect(p.getByRole('heading', { name: 'Untitled' })).toBeVisible() }
+    await p.getByRole('button', { name: 'Zoom in' }).click(); await p.getByRole('button', { name: 'Fit to screen' }).click()
+    await eve.page.goto(`/file/${file}`); await expect(eve.page.getByRole('img', { name: /Design preview/ })).toBeVisible(); await expect(eve.page.getByTestId('canvas')).toHaveCount(0)
+    // a second public file turns the home page into a list
+    const second = await newFile(a.page); await sql(`update design_files set is_public=true, name='Second plan' where id='${second}'`)
+    await p.goto('/'); await p.getByRole('link', { name: /Second plan/ }).click(); await expect(p).toHaveURL(new RegExp(second)); await expect(p.getByText('This page is empty')).toBeVisible()
+    await sql(`update design_files set is_public=false where id='${second}'`)
+    await p.goto('/'); await p.getByRole('link', { name: 'Log in' }).click(); await expect(p.getByLabel('Password')).toBeVisible()
+    await a.page.goto(`/file/${file}`); await a.page.getByRole('button', { name: 'Share', exact: true }).click(); await a.page.getByRole('switch', { name: /Anyone can view/ }).click(); await expect(a.page.getByRole('button', { name: 'Copy the public address' })).toHaveCount(0)
+    await p.goto('/'); await expect(p).toHaveURL(/login/); await p.goto(`/file/${file}`); await expect(p).toHaveURL(/login/)
+  } finally { await sql('update private.site set home_workspace=null') }
+  expect([...a.errors, ...eve.errors]).toEqual([])
+  await a.context.close(); await eve.context.close(); await anon.close()
+})

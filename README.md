@@ -19,7 +19,7 @@ npm run dev
 The SQL in `supabase/migrations` creates every table, index, trigger, security policy, storage bucket and Realtime rule.
 
 1. Install the [Supabase CLI](https://supabase.com/docs/guides/cli) and link your project: `supabase link --project-ref YOUR-REF`
-2. Apply the migrations: `supabase db push`. You can also paste the four files, in order, into the SQL editor.
+2. Apply the migrations: `supabase db push`. You can also paste the files, in order, into the SQL editor.
 3. Deploy the two server functions. They check callers themselves, so JWT verification is off at the gateway:
 
    ```bash
@@ -63,6 +63,12 @@ The browser tests use a small stand-in for Supabase in `tests/stack`. It runs th
 | File viewer, workspace viewer | Yes | | |
 | File editor, workspace editor | Yes | Yes | |
 | File owner, workspace owner or admin | Yes | Yes | Yes |
+
+A file owner can also switch on **Anyone can view this file** under Share. Visitors then see it read-only without an account, at `/file/<id>`. To list a workspace's public files on the home page, run this once in the SQL editor:
+
+```sql
+update private.site set home_workspace = 'WORKSPACE-ID';
+```
 
 Drafts are private to their owner until shared. A file set to restricted is hidden from the rest of its workspace, including its admins.
 

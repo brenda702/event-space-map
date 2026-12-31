@@ -17,13 +17,24 @@ function load<T extends Record<string, React.ComponentType>>(fn: () => Promise<T
 const Dashboard = load(() => import('./features/dashboard/Dashboard'), 'Dashboard')
 const Editor = load(() => import('./features/editor/EditorPage'), 'EditorPage')
 const Shared = load(() => import('./features/share/SharedPage'), 'SharedPage')
+const PublicFile = load(() => import('./features/share/SharedPage'), 'PublicFile') as React.ComponentType<{ missing?: ReactNode }>
+const PublicHome = load(() => import('./features/share/SharedPage'), 'PublicHome')
 
 function Private() {
   const { ready, session, recovery } = useAuth(), at = useLocation()
   if (!ready) return <Loading label="Loading" />
-  if (!session) return <Navigate to={`/login?next=${encodeURIComponent(at.pathname + at.search)}`} replace />
+  if (!session) {
+    const login = <Navigate to={`/login?next=${encodeURIComponent(at.pathname + at.search)}`} replace />
+    if (at.pathname.startsWith('/file/')) return <PublicFile missing={login} />
+    return /^\/files\/?$/.test(at.pathname) ? <Navigate to="/" replace /> : login
+  }
   if (recovery) return <Navigate to="/reset-password" replace />
   return <Outlet />
+}
+function Home() {
+  const { ready, session } = useAuth()
+  if (!ready) return <Loading label="Loading" />
+  return session ? <Navigate to="/files" replace /> : <PublicHome />
 }
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -48,7 +59,7 @@ export function App() {
             <Route path="/files/*" element={<Dashboard />} />
             <Route path="/file/:id" element={<Editor />} />
           </Route>
-          <Route path="/" element={<Navigate to="/files" replace />} />
+          <Route path="/" element={<Home />} />
           <Route path="*" element={<Empty title="Page not found" action={<Button onClick={() => location.assign('/files')}>Go to your files</Button>}>The address may be wrong, or the page may have moved.</Empty>} />
         </Routes>
       </Suspense>

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { draw, field, newFile, newUser, saved, signUp } from './helpers'
 
 test('log in, log out and route protection', async ({ page }) => {
-  await page.goto('/files'); await expect(page).toHaveURL(/login\?next=/)
+  await page.goto('/files/trash'); await expect(page).toHaveURL(/login\?next=/); await page.goto('/files'); await expect(page).toHaveURL(/login/)
   const email = await signUp(page, 'Ann Example'); await page.getByRole('button', { name: /Ann Example$/ }).last().click(); await page.getByRole('menuitem', { name: 'Log out' }).click(); await expect(page).toHaveURL(/login/)
   await page.getByLabel('Email').fill(email); await page.getByLabel('Password').fill('wrong'); await page.getByRole('button', { name: 'Log in' }).click(); await expect(page.getByRole('alert')).toContainText('do not match')
   await page.getByLabel('Password').fill('correct horse battery'); await page.getByRole('button', { name: 'Log in' }).click(); await expect(page.getByRole('heading', { name: 'Recent' })).toBeVisible()

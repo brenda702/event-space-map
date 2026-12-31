@@ -7,6 +7,7 @@ import { isNetworkError } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/stores/auth'
 import { useTheme } from '@/stores/ui'
+import { PublicFile } from '../share/SharedPage'
 import * as A from './actions'
 import { CanvasEngine } from './canvas/engine'
 import { FileSession, session } from './collab/session'
@@ -36,7 +37,10 @@ export function EditorPage() {
   }, [id, user.id, user.email])
   useEffect(() => { document.title = name ? `${name} · Gridwell` : 'Gridwell' }, [name])
   useShortcuts(ready && !narrow)
-  if (state?.error) return <Empty title={isNetworkError(state.error) ? 'You are offline' : 'File not available'} action={<div className="flex gap-2"><Button onClick={() => go('/files')}>Go to your files</Button>{isNetworkError(state.error) && <Button variant="primary" onClick={() => location.reload()}>Try again</Button>}</div>}>{isNetworkError(state.error) ? 'This file has not been opened on this device before, so it needs a connection.' : 'It may have been deleted, or it has not been shared with this account.'}</Empty>
+  if (state?.error) {
+    const offline = isNetworkError(state.error), problem = <Empty title={offline ? 'You are offline' : 'File not available'} action={<div className="flex gap-2"><Button onClick={() => go('/files')}>Go to your files</Button>{offline && <Button variant="primary" onClick={() => location.reload()}>Try again</Button>}</div>}>{offline ? 'This file has not been opened on this device before, so it needs a connection.' : 'It may have been deleted, or it has not been shared with this account.'}</Empty>
+    return offline ? problem : <PublicFile missing={problem} />
+  }
   if (!state || !ready) return <Loading label="Opening file" />
   return <div className="flex h-dvh flex-col overflow-hidden bg-bg">
     {narrow ? <MobileBar /> : <Toolbar />}

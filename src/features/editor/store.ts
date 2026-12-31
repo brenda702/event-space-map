@@ -6,7 +6,7 @@ export type SaveStatus = 'saved' | 'saving' | 'unsaved' | 'offline' | 'error' | 
 export interface Peer { id: string; userId: string; name: string; avatar: string | null; color: string; pageId: string | null; me: boolean }
 export interface PageInfo { id: string; name: string; sort_order: number }
 export interface FileInfo {
-  id: string; name: string; role: 'owner' | 'editor' | 'viewer'; access: 'workspace' | 'restricted'; owner_id: string
+  id: string; name: string; role: 'owner' | 'editor' | 'viewer'; access: 'workspace' | 'restricted'; is_public: boolean; owner_id: string
   project_id: string; project_name: string; is_drafts: boolean; workspace_id: string; workspace_name: string; deleted_at: string | null; pages: PageInfo[]
 }
 export interface Comment { id: string; file_id: string; page_id: string; user_id: string; parent_id: string | null; content: string; position_x: number; position_y: number; resolved: boolean; created_at: string }
